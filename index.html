@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống câu hỏi Hóa học</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    .suggestion-item {
+      transition: all 0.2s ease;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+    
+    .suggestion-item:hover {
+      background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+      transform: translateX(4px);
+    }
+    
+    .answer-box {
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .search-icon {
+      transition: transform 0.3s ease;
+    }
+    
+    input:focus ~ .search-icon {
+      transform: scale(1.1);
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+  <div class="w-full h-full overflow-auto relative"><!-- Decorative Chemistry Icons -->
+   <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-15"><!-- Beaker - Top Left -->
+    <svg class="absolute top-16 left-12 w-20 h-20 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 64 64"><rect x="20" y="8" width="24" height="4" fill="currentColor" /> <path d="M22 12 L22 35 C22 42 26 48 32 48 C38 48 42 42 42 35 L42 12" stroke="currentColor" fill="none" /> <line x1="22" y1="25" x2="42" y2="25" stroke="currentColor" /> <line x1="22" y1="35" x2="42" y2="35" stroke="currentColor" />
+    </svg><!-- Test Tube - Top Right -->
+    <svg class="absolute top-24 right-16 w-16 h-24 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 48 64"><rect x="16" y="4" width="16" height="3" rx="1" fill="currentColor" /> <path d="M18 7 L18 45 C18 50 20 54 24 54 C28 54 30 50 30 45 L30 7" stroke="currentColor" fill="none" /> <rect x="18" y="35" width="12" height="15" fill="currentColor" opacity="0.3" />
+    </svg><!-- Flask - Middle Left -->
+    <svg class="absolute top-1/2 left-16 w-24 h-24 text-blue-300 transform -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 64 64"><rect x="26" y="8" width="12" height="2" fill="currentColor" /> <line x1="28" y1="10" x2="28" y2="28" stroke="currentColor" /> <line x1="36" y1="10" x2="36" y2="28" stroke="currentColor" /> <path d="M28 28 L16 50 C14 54 16 56 20 56 L44 56 C48 56 50 54 48 50 L36 28" stroke="currentColor" fill="none" /> <path d="M18 48 L46 48" stroke="currentColor" />
+    </svg><!-- Molecule Structure - Bottom Right -->
+    <svg class="absolute bottom-20 right-20 w-28 h-28 text-indigo-300" fill="currentColor" viewbox="0 0 64 64"><circle cx="32" cy="20" r="4" /> <circle cx="20" cy="40" r="4" /> <circle cx="44" cy="40" r="4" /> <circle cx="32" cy="52" r="4" /> <line x1="32" y1="24" x2="32" y2="48" stroke="currentColor" stroke-width="1.5" fill="none" /> <line x1="30" y1="22" x2="22" y2="38" stroke="currentColor" stroke-width="1.5" fill="none" /> <line x1="34" y1="22" x2="42" y2="38" stroke="currentColor" stroke-width="1.5" fill="none" />
+    </svg><!-- Microscope - Bottom Left -->
+    <svg class="absolute bottom-24 left-20 w-20 h-20 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 64 64"><circle cx="28" cy="20" r="6" stroke="currentColor" fill="none" /> <rect x="24" y="12" width="8" height="4" fill="currentColor" /> <path d="M28 26 L28 40" stroke="currentColor" /> <ellipse cx="28" cy="44" rx="14" ry="4" stroke="currentColor" fill="none" /> <line x1="14" y1="48" x2="42" y2="48" stroke="currentColor" stroke-width="2" />
+    </svg><!-- Atom Symbol - Center Top -->
+    <svg class="absolute top-12 left-1/2 transform -translate-x-1/2 w-24 h-24 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.2" viewbox="0 0 64 64"><circle cx="32" cy="32" r="4" fill="currentColor" /> <ellipse cx="32" cy="32" rx="24" ry="10" stroke="currentColor" fill="none" /> <ellipse cx="32" cy="32" rx="24" ry="10" stroke="currentColor" fill="none" transform="rotate(60 32 32)" /> <ellipse cx="32" cy="32" rx="24" ry="10" stroke="currentColor" fill="none" transform="rotate(-60 32 32)" />
+    </svg><!-- Dropper - Right Middle -->
+    <svg class="absolute top-2/3 right-12 w-12 h-20 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 32 64"><rect x="12" y="4" width="8" height="8" rx="1" fill="currentColor" opacity="0.5" /> <rect x="14" y="12" width="4" height="24" fill="currentColor" opacity="0.3" /> <path d="M14 36 L12 48 L16 52 L20 48 L18 36" stroke="currentColor" fill="currentColor" opacity="0.4" />
+    </svg><!-- DNA Helix - Left Bottom -->
+    <svg class="absolute bottom-1/3 left-8 w-16 h-28 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 32 64"><path d="M8 4 Q16 12 8 20 Q0 28 8 36 Q16 44 8 52 Q0 60 8 68" stroke="currentColor" fill="none" /> <path d="M24 4 Q16 12 24 20 Q32 28 24 36 Q16 44 24 52 Q32 60 24 68" stroke="currentColor" fill="none" /> <line x1="8" y1="8" x2="24" y2="8" stroke="currentColor" /> <line x1="8" y1="24" x2="24" y2="24" stroke="currentColor" /> <line x1="8" y1="40" x2="24" y2="40" stroke="currentColor" /> <line x1="8" y1="56" x2="24" y2="56" stroke="currentColor" />
+    </svg><!-- Round Flask - Top Center Left -->
+    <svg class="absolute top-20 left-1/3 w-20 h-20 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 64 64"><rect x="28" y="8" width="8" height="2" fill="currentColor" /> <line x1="30" y1="10" x2="30" y2="20" stroke="currentColor" /> <line x1="34" y1="10" x2="34" y2="20" stroke="currentColor" /> <circle cx="32" cy="36" r="16" stroke="currentColor" fill="none" /> <path d="M20 40 L44 40" stroke="currentColor" />
+    </svg><!-- Petri Dish - Right Top -->
+    <svg class="absolute top-36 right-1/4 w-18 h-18 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 48 48"><ellipse cx="24" cy="24" rx="18" ry="6" stroke="currentColor" fill="none" /> <ellipse cx="24" cy="28" rx="18" ry="6" stroke="currentColor" fill="none" /> <line x1="6" y1="24" x2="6" y2="28" stroke="currentColor" /> <line x1="42" y1="24" x2="42" y2="28" stroke="currentColor" />
+    </svg><!-- Graduated Cylinder - Left Middle -->
+    <svg class="absolute top-1/3 left-24 w-14 h-24 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 40 64"><rect x="12" y="8" width="16" height="3" fill="currentColor" /> <rect x="14" y="11" width="12" height="45" stroke="currentColor" fill="none" /> <rect x="10" y="56" width="20" height="4" fill="currentColor" /> <line x1="14" y1="20" x2="26" y2="20" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="30" x2="26" y2="30" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="40" x2="26" y2="40" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="50" x2="26" y2="50" stroke="currentColor" stroke-width="1" />
+    </svg><!-- Burette - Right Middle -->
+    <svg class="absolute top-1/2 right-32 w-10 h-28 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 32 80"><rect x="12" y="4" width="8" height="2" fill="currentColor" /> <rect x="14" y="6" width="4" height="50" stroke="currentColor" fill="none" /> <line x1="14" y1="15" x2="18" y2="15" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="25" x2="18" y2="25" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="35" x2="18" y2="35" stroke="currentColor" stroke-width="1" /> <line x1="14" y1="45" x2="18" y2="45" stroke="currentColor" stroke-width="1" /> <path d="M14 56 L12 66 L16 70 L20 66 L18 56" stroke="currentColor" fill="none" /> <circle cx="12" cy="30" r="2" fill="currentColor" />
+    </svg><!-- Funnel - Bottom Center -->
+    <svg class="absolute bottom-16 left-1/2 transform -translate-x-1/2 w-20 h-20 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 48 48"><path d="M8 8 L40 8 L24 32 L24 42" stroke="currentColor" fill="none" /> <ellipse cx="24" cy="8" rx="16" ry="3" stroke="currentColor" fill="none" />
+    </svg><!-- Test Tube Rack - Bottom Left Corner -->
+    <svg class="absolute bottom-12 left-32 w-24 h-16 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 64 40"><rect x="8" y="24" width="48" height="4" fill="currentColor" /> <rect x="8" y="28" width="4" height="8" fill="currentColor" /> <rect x="52" y="28" width="4" height="8" fill="currentColor" /> <circle cx="16" cy="20" r="3" stroke="currentColor" fill="none" /> <line x1="16" y1="23" x2="16" y2="24" stroke="currentColor" /> <circle cx="28" cy="20" r="3" stroke="currentColor" fill="none" /> <line x1="28" y1="23" x2="28" y2="24" stroke="currentColor" /> <circle cx="40" cy="20" r="3" stroke="currentColor" fill="none" /> <line x1="40" y1="23" x2="40" y2="24" stroke="currentColor" />
+    </svg><!-- Thermometer - Right Bottom -->
+    <svg class="absolute bottom-32 right-24 w-10 h-24 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 32 64"><rect x="13" y="8" width="6" height="40" rx="3" stroke="currentColor" fill="none" /> <circle cx="16" cy="52" r="5" stroke="currentColor" fill="currentColor" opacity="0.3" /> <rect x="14" y="10" width="4" height="35" fill="currentColor" opacity="0.3" /> <line x1="13" y1="15" x2="11" y2="15" stroke="currentColor" stroke-width="1" /> <line x1="13" y1="25" x2="11" y2="25" stroke="currentColor" stroke-width="1" /> <line x1="13" y1="35" x2="11" y2="35" stroke="currentColor" stroke-width="1" />
+    </svg><!-- Stirring Rod - Top Right Corner -->
+    <svg class="absolute top-12 right-8 w-6 h-28 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 16 64"><line x1="8" y1="4" x2="8" y2="60" stroke="currentColor" stroke-linecap="round" /> <circle cx="8" cy="58" r="3" stroke="currentColor" fill="none" />
+    </svg><!-- Molecule 2 - Left Top -->
+    <svg class="absolute top-48 left-6 w-20 h-20 text-indigo-400" fill="currentColor" viewbox="0 0 48 48"><circle cx="24" cy="12" r="3" /> <circle cx="12" cy="24" r="3" /> <circle cx="36" cy="24" r="3" /> <circle cx="24" cy="36" r="3" /> <circle cx="12" cy="36" r="3" /> <circle cx="36" cy="36" r="3" /> <line x1="24" y1="12" x2="12" y2="24" stroke="currentColor" stroke-width="1" fill="none" /> <line x1="24" y1="12" x2="36" y2="24" stroke="currentColor" stroke-width="1" fill="none" /> <line x1="12" y1="24" x2="12" y2="36" stroke="currentColor" stroke-width="1" fill="none" /> <line x1="36" y1="24" x2="36" y2="36" stroke="currentColor" stroke-width="1" fill="none" /> <line x1="12" y1="36" x2="24" y2="36" stroke="currentColor" stroke-width="1" fill="none" /> <line x1="24" y1="36" x2="36" y2="36" stroke="currentColor" stroke-width="1" fill="none" />
+    </svg>
+   </div>
+   <div class="min-h-full flex items-center justify-center px-4 py-12 relative z-10">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden"><!-- Header -->
+     <div class="gradient-bg px-8 py-10 text-center">
+      <div class="text-5xl mb-3">
+       🧪
+      </div>
+      <h1 id="pageTitle" class="text-3xl font-bold text-white mb-2">Hệ thống câu hỏi Hóa học</h1>
+      <p class="text-indigo-100 text-sm">Tìm kiếm câu trả lời nhanh chóng và chính xác</p>
+     </div><!-- Search Section -->
+     <div class="px-8 py-6">
+      <div class="relative"><input type="text" id="search" placeholder="Nhập câu hỏi (ví dụ: đặc điểm, axit...)" class="w-full pl-6 pr-14 py-4 text-lg border-2 border-gray-200 rounded-xl focus:border-indigo-500 focus:outline-none transition-all">
+       <svg class="search-icon absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg>
+      </div><!-- Suggestions List -->
+      <ul id="suggestions" class="mt-4 bg-white border-2 border-gray-100 rounded-xl shadow-lg overflow-hidden" style="display: none;"></ul><!-- Answer Box -->
+      <div id="answerBox" class="answer-box mt-6 p-6 bg-gradient-to-r from-emerald-50 to-teal-50 border-l-4 border-emerald-500 rounded-xl" style="display: none;">
+       <div class="flex items-start">
+        <svg class="w-6 h-6 text-emerald-600 mr-3 flex-shrink-0 mt-1" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+        </svg>
+        <div>
+         <div class="text-emerald-800 font-semibold mb-2">
+          Câu trả lời:
+         </div>
+         <div id="answerText" class="text-gray-700 leading-relaxed"></div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      page_title: "Hệ thống câu hỏi Hóa học",
+      search_placeholder: "Nhập câu hỏi (ví dụ: đặc điểm, axit...)",
+      primary_color: "#667eea",
+      secondary_color: "#764ba2",
+      accent_color: "#10b981",
+      text_color: "#1f2937",
+      background_color: "#f0f9ff",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    const data = [
+       {
+        question: "Hóa học nghiên cứu những đối tượng nào trong tự nhiên?",
+        answer: "Hóa học nghiên cứu các chất và sự biến đổi của chúng trong tự nhiên cũng như do con người tạo ra."
+      },
+         {
+        question: "Hóa học có những ứng dụng nào trong y học?",
+        answer: "Hóa học có vai trò rất quan trọng trong y học vì nó được ứng dụng rộng rãi trong nhiều lĩnh vực khác nhau. Hóa học giúp nghiên cứu và sản xuất các loại thuốc chữa bệnh, từ thuốc kháng sinh, giảm đau, kháng viêm đến thuốc điều trị các bệnh nguy hiểm như ung thư, tim mạch, tiểu đường. Bên cạnh đó, các phản ứng và phương pháp hóa học được sử dụng trong chẩn đoán và xét nghiệm y học để phân tích máu, nước tiểu và các dịch cơ thể, giúp phát hiện bệnh chính xác. Hóa học còn góp phần sản xuất vắc-xin, huyết thanh và các sinh phẩm y tế nhằm phòng ngừa bệnh tật. Ngoài ra, các chất hóa học được dùng để khử trùng, tiệt trùng dụng cụ y tế và bảo quản thuốc, đồng thời hóa học cũng tham gia vào việc chế tạo vật liệu y sinh như chỉ khâu, răng giả, xương và van tim nhân tạo. Nhờ đó, hóa học góp phần quan trọng trong việc bảo vệ và nâng cao sức khỏe con người."
+      },
+       {
+        question: "Vì sao nói hóa học gắn liền với sản xuất nông nghiệp?",
+        answer: "Hóa học gắn liền với sản xuất nông nghiệp vì hóa học tham gia trực tiếp vào hầu hết các khâu của quá trình sản xuất. Nhờ hóa học, con người nghiên cứu và sản xuất các loại phân bón như phân đạm, lân, kali, NPK để cung cấp chất dinh dưỡng cần thiết cho cây trồng, đồng thời phân tích thành phần và độ pH của đất để bón phân hợp lí, cải tạo đất chua, đất mặn, đất bạc màu. Hóa học còn góp phần tạo ra các loại thuốc bảo vệ thực vật như thuốc trừ sâu, trừ cỏ, trừ nấm nhằm bảo vệ cây trồng khỏi sâu bệnh, giảm thất thoát mùa màng. Bên cạnh đó, hóa học được ứng dụng trong bảo quản và chế biến nông sản, giúp kéo dài thời gian sử dụng và nâng cao giá trị sản phẩm. Nhờ những ứng dụng đó, hóa học giúp tăng năng suất, chất lượng nông sản và hướng tới nền nông nghiệp phát triển bền vững."
+      },
+       {
+        question: "Hóa học góp phần bảo vệ môi trường như thế nào?",
+        answer: "Hóa học góp phần bảo vệ môi trường thông qua việc nghiên cứu và ứng dụng các biện pháp xử lí chất thải, khí thải và nước thải nhằm giảm ô nhiễm không khí, đất và nguồn nước. Nhờ hóa học, nhiều vật liệu và công nghệ thân thiện với môi trường được phát triển, giúp tiết kiệm tài nguyên và hạn chế chất độc hại. Bên cạnh đó, hóa học còn giúp giám sát, phân tích mức độ ô nhiễm và đề xuất giải pháp phòng ngừa, góp phần bảo vệ môi trường và hướng tới sự phát triển bền vững."
+      },
+       {
+        question: "Hãy nêu ví dụ về ứng dụng của hóa học trong công nghiệp thực phẩm.",
+        answer: "Trong công nghiệp thực phẩm, hóa học được ứng dụng rộng rãi trong nhiều khâu khác nhau. Nhờ hóa học, người ta có thể chế biến và bảo quản thực phẩm bằng các chất phụ gia an toàn, giúp kéo dài thời gian sử dụng và giữ được hương vị, màu sắc của sản phẩm. Hóa học còn được dùng để kiểm soát chất lượng thực phẩm thông qua việc phân tích thành phần, phát hiện chất độc hại hoặc tạp chất. Ngoài ra, các quá trình lên men, tinh chế và sản xuất thực phẩm như sữa, bánh kẹo, nước giải khát đều dựa trên kiến thức hóa học, góp phần tạo ra thực phẩm an toàn và đáp ứng nhu cầu của con người."
+      },
+       {
+        question: "Tại sao học sinh cần học môn hóa học?",
+        answer: "Học sinh cần học môn Hóa học vì môn học này giúp hiểu các chất và hiện tượng trong đời sống, rèn luyện tư duy khoa học và khả năng vận dụng kiến thức vào thực tiễn. Đồng thời, hóa học là nền tảng cho nhiều ngành nghề khoa học – kĩ thuật trong tương lai."
+      },
+       {
+        question: "Những ngành nghề nào trong thực tế cần nhiều kiến thức hóa học?",
+        answer: "Kiến thức hóa học là nền tảng quan trọng cho nhiều ngành nghề trong y học, nông nghiệp, công nghiệp và nghiên cứu, góp phần phục vụ đời sống, môi trường và phát triển xã hội."
+      },
+       {
+        question: "Vì sao cần sử dụng hóa chất an toàn trong đời sống hằng ngày?",
+        answer: "Việc sử dụng hóa chất an toàn là cần thiết vì hóa chất có thể gây hại cho sức khỏe và môi trường (như cháy, nổ, bỏng...) nếu dùng không đúng cách. Sử dụng đúng liều lượng, đúng hướng dẫn sẽ giúp phòng tránh tai nạn, bảo vệ con người và giảm ô nhiễm môi trường."
+      },
+       {
+        question: "Hóa học có vai trò gì trong việc phát triển năng lượng sạch?",
+        answer: "Hóa học có vai trò quan trọng trong phát triển năng lượng sạch vì giúp nghiên cứu và chế tạo các vật liệu, công nghệ như pin mặt trời, pin lưu trữ, pin nhiên liệu và nhiên liệu sinh học, góp phần tăng hiệu suất năng lượng và giảm ô nhiễm."
+      },
+       {
+        question: "Nguyên tử là gì",
+        answer: "Nguyên tử là hạt vô cùng nhỏ cấu tạo nên mọi chất, gồm hạt nhân mang điện tích dương và lớp vỏ electron mang điện tích âm chuyển động xung quanh hạt nhân. Nguyên tử trung hòa về điện và là đơn vị nhỏ nhất của một nguyên tố hóa học, tham gia vào các phản ứng hóa học."
+      },
+       {
+        question: "Nguyên tử gồm những hạt cơ bản nào?",
+        answer: "Nguyên tử gồm ba hạt cơ bản là proton, neutron và electron."
+      },
+       {
+        question: "Proton, neutron, electron mang điện tích gì và nằm ở đâu trong nguyên tử?",
+        answer: "Trong nguyên tử, proton mang điện tích dương, neutron không mang điện và electron mang điện tích âm. Proton và neutron nằm trong hạt nhân, còn electron chuyển động xung quanh hạt nhân tạo thành lớp vỏ nguyên tử."
+      },
+       {
+        question: "Electron có đặc điểm gì về điện tích và khối lượng?",
+        answer: "Electron là hạt mang điện tích âm và có khối lượng rất nhỏ so với proton và neutron, gần như không đáng kể trong khối lượng nguyên tử. Electron chuyển động rất nhanh xung quanh hạt nhân và quyết định nhiều tính chất hóa học của nguyên tố."
+      },
+       {
+        question: "Neutron có vai trò gì trong hạt nhân nguyên tử?",
+        answer: "Neutron là hạt không mang điện nằm trong hạt nhân, có vai trò làm giảm lực đẩy giữa các proton và góp phần giữ cho hạt nhân nguyên tử ổn định."
+      },
+       {
+        question: "Số hiệu nguyên tử cho biết điều gì?",
+        answer: "Số hiệu nguyên tử cho biết số proton có trong hạt nhân nguyên tử, đồng thời cũng cho biết số electron trong nguyên tử trung hòa điện. Nhờ số hiệu nguyên tử, ta xác định được bản chất của nguyên tố hóa học và vị trí của nguyên tố đó trong bảng tuần hoàn."
+      },
+       {
+        question: "Nguyên tử trung hòa về điện là do đâu?",
+        answer: "Nguyên tử trung hòa về điện là do trong nguyên tử số proton mang điện tích dương bằng với số electron mang điện tích âm, nên tổng điện tích dương và âm triệt tiêu lẫn nhau."
+      },
+       {
+        question: "Khối lượng nguyên tử tập trung chủ yếu ở đâu?",
+        answer: "Khối lượng nguyên tử tập trung chủ yếu ở hạt nhân, vì hạt nhân chứa proton và neutron có khối lượng rất lớn so với electron."
+      },
+       {
+        question: "Vì sao electron chuyển động rất nhanh quanh hạt nhân?",
+        answer: "Electron chuyển động rất nhanh quanh hạt nhân vì giữa electron mang điện tích âm và hạt nhân mang điện tích dương tồn tại lực hút điện rất mạnh. Lực hút này giữ electron chuyển động liên tục xung quanh hạt nhân và không rơi vào hạt nhân."
+      },
+       {
+        question: "Tại sao nguyên tử của các nguyên tố khác nhau lại có tính chất khác nhau?",
+        answer: "Nguyên tử của các nguyên tố khác nhau có tính chất khác nhau vì chúng có số proton trong hạt nhân khác nhau, dẫn đến số electron và cách sắp xếp electron quanh hạt nhân cũng khác nhau. Chính sự khác biệt về cấu trúc electron, đặc biệt là electron lớp ngoài cùng, làm cho mỗi nguyên tố có tính chất hóa học riêng."
+      },
+      {
+        question: "Đồng vị là gì?",
+        answer: "Đồng vị là những nguyên tử của cùng một nguyên tố hóa học, có cùng số proton nhưng khác nhau về số neutron nên khác nhau về khối lượng nguyên tử. Do có cùng số proton và electron, các đồng vị có tính chất hóa học giống nhau nhưng tính chất vật lí có thể khác nhau."
+      },
+       {
+        question: "Đồng vị có ứng dụng gì trong y học?",
+        answer: "Đồng vị được ứng dụng rộng rãi trong y học, đặc biệt là các đồng vị phóng xạ. Chúng được dùng để chẩn đoán bệnh thông qua việc đánh dấu phóng xạ nhằm theo dõi hoạt động của các cơ quan trong cơ thể, đồng thời được sử dụng trong điều trị một số bệnh như ung thư bằng phương pháp xạ trị. Ngoài ra, đồng vị còn giúp nghiên cứu quá trình chuyển hóa và đánh giá hiệu quả điều trị."
+      },
+       {
+        question: "Vì sao khối lượng nguyên tử trong bảng tuần hoàn thường là số thập phân?",
+        answer: "Khối lượng nguyên tử trong bảng tuần hoàn thường là số thập phân vì đó là giá trị khối lượng nguyên tử trung bình của nguyên tố, được tính dựa trên khối lượng và tỉ lệ phần trăm các đồng vị của nguyên tố đó tồn tại trong tự nhiên. Do mỗi đồng vị có khối lượng khác nhau và tỉ lệ phân bố khác nhau nên giá trị trung bình thu được thường không phải là số nguyên mà là số thập phân."
+      },
+       {
+        question: "Cấu hình electron là gì?",
+        answer: "Cấu hình electron là cách biểu diễn sự phân bố các electron của nguyên tử vào các lớp và các phân lớp electron xung quanh hạt nhân theo những quy luật xác định. Thông qua cấu hình electron, ta có thể biết số electron ở từng lớp, đặc biệt là lớp ngoài cùng, từ đó dự đoán tính chất hóa học của nguyên tố."
+      },
+       {
+        question: "Lớp và phân lớp electron được ký hiệu như thế nào?",
+        answer: "Lớp và phân lớp electron được ký hiệu theo những quy ước nhất định trong hóa học. Các lớp electron được ký hiệu bằng các chữ cái K, L, M, N, O, P, Q, tương ứng với số thứ tự lớp từ trong ra ngoài. Trong mỗi lớp, các phân lớp electron được ký hiệu bằng các chữ s, p, d, f, cho biết dạng phân bố electron trong lớp đó."
+      },
+       {
+        question: "Số electron tối đa của một lớp được xác định ra sao?",
+        answer: "Số electron tối đa của một lớp được xác định theo công thức 2n², trong đó n là số thứ tự của lớp electron tính từ trong ra ngoài."
+      },
+       {
+        question: "Phân lớp s, p, d, f có số electron tối đa là bao nhiêu?",
+        answer: "Mỗi phân lớp electron có số electron tối đa xác định. Phân lớp s chứa tối đa 2 electron, phân lớp p chứa tối đa 6 electron, phân lớp d chứa tối đa 10 electron và phân lớp f chứa tối đa 14 electron."
+      },
+       {
+        question: "Nguyên tắc vững bền là gì?",
+        answer: "Nguyên tắc vững bền là nguyên tắc cho rằng trong trạng thái cơ bản, các electron trong nguyên tử sẽ sắp xếp vào những orbital có mức năng lượng thấp trước, rồi mới đến các orbital có mức năng lượng cao hơn, nhằm làm cho nguyên tử có năng lượng thấp nhất và bền vững nhất."
+      },
+      {
+        question: "Nguyên tắc Pauli phát biểu nội dung gì?",
+        answer: "Nguyên tắc Pauli phát biểu rằng trong một nguyên tử, mỗi orbital chỉ chứa tối đa hai electron và hai electron đó phải có spin ngược chiều nhau. Nhờ nguyên tắc này, sự phân bố electron trong các orbital của nguyên tử được xác định rõ ràng."
+      },
+      {
+        question: "Quy tắc Hund được áp dụng như thế nào khi viết cấu hình electron?",
+        answer: "Quy tắc Hund được áp dụng khi viết cấu hình electron bằng cách phân bố các electron vào các orbital trong cùng một phân lớp sao cho mỗi orbital được điền một electron trước, với các electron này có spin song song, rồi sau đó mới ghép đôi electron. Cách sắp xếp này giúp nguyên tử đạt trạng thái bền vững hơn."
+      },
+      {
+        question: "Vì sao cần học cấu hình electron của nguyên tử?",
+        answer: "Cần học cấu hình electron của nguyên tử vì cấu hình electron cho biết cách sắp xếp electron trong nguyên tử, đặc biệt là số electron ở lớp ngoài cùng, từ đó giúp giải thích và dự đoán tính chất hóa học, khả năng phản ứng và vị trí của nguyên tố trong bảng tuần hoàn. Nhờ hiểu cấu hình electron, ta còn dễ dàng so sánh tính chất giữa các nguyên tố và vận dụng kiến thức vào học tập cũng như thực tiễn."
+      },
+      {
+        question: "Cấu hình electron giúp dự đoán tính chất hóa học như thế nào?",
+        answer: "Cấu hình electron giúp dự đoán tính chất hóa học vì nó cho biết số electron ở lớp ngoài cùng và cách sắp xếp electron trong nguyên tử. Số electron lớp ngoài cùng quyết định khả năng nhường, nhận hay dùng chung electron khi tham gia phản ứng hóa học, từ đó xác định tính kim loại, phi kim và mức độ hoạt động hóa học của nguyên tố."
+      },
+      {
+        question: "Nguyên tố có 1 electron lớp ngoài cùng thường có tính chất gì?",
+        answer: "Nguyên tố có 1 electron ở lớp ngoài cùng thường dễ nhường electron đó để tạo ion dương, vì vậy chúng có tính kim loại rõ rệt và hoạt động hóa học mạnh, điển hình là các kim loại kiềm."
+      },
+      {
+        question: "Nguyên tố có 7 electron lớp ngoài cùng có xu hướng gì trong phản ứng?",
+        answer: "Nguyên tố có 7 electron ở lớp ngoài cùng có xu hướng nhận thêm 1 electron để đạt cấu hình bền vững, vì vậy chúng thường thể hiện tính phi kim mạnh và dễ tham gia phản ứng oxi hóa – khử với vai trò là chất oxi hóa, điển hình là các halogen."
+      },
+      {
+        question: "Vì sao khí hiếm có cấu hình electron bền vững?",
+        answer: "Khí hiếm có cấu hình electron bền vững vì lớp electron ngoài cùng của chúng đã được lấp đầy hoàn toàn, với 8 electron (riêng heli có 2 electron), tạo nên trạng thái năng lượng thấp và rất ổn định (bão hòa). Do đó, khí hiếm hầu như không có xu hướng nhường, nhận hay dùng chung electron, nên rất ít tham gia phản ứng hóa học."
+      },
+      {
+        question: "Cấu hình electron của kim loại khác phi kim ở điểm nào?",
+        answer: "Cấu hình electron của kim loại và phi kim khác nhau chủ yếu ở số electron lớp ngoài cùng. Kim loại thường có ít electron ở lớp ngoài cùng (thường là 1–3 electron) nên dễ nhường electron khi tham gia phản ứng hóa học, còn phi kim thường có nhiều electron lớp ngoài cùng (thường là 5–7 electron) nên có xu hướng nhận hoặc dùng chung electron."
+      },
+      {
+        question: "Tại sao natri dễ nhường electron?",
+        answer: "Natri dễ nhường electron vì nguyên tử natri chỉ có 1 electron ở lớp ngoài cùng và electron này ở xa hạt nhân, chịu lực hút yếu. Khi nhường electron đó, natri đạt được cấu hình electron bền vững giống khí hiếm neon, nên quá trình này rất dễ xảy ra."
+      },
+      {
+        question: "Vì sao clo dễ nhận thêm electron?",
+        answer: "Clo dễ nhận thêm electron vì nguyên tử clo có 7 electron ở lớp ngoài cùng, chỉ cần nhận thêm 1 electron nữa để đạt cấu hình electron bền vững giống khí hiếm argon. Việc nhận electron giúp clo đạt trạng thái năng lượng thấp và ổn định hơn nên quá trình này dễ xảy ra."
+      },
+      {
+        question: "Bảng tuần hoàn các nguyên tố được sắp xếp theo nguyên tắc nào?",
+        answer: "Bảng tuần hoàn các nguyên tố được sắp xếp theo nguyên tắc tăng dần số hiệu nguyên tử, tức là số proton trong hạt nhân nguyên tử. Nhờ cách sắp xếp này, các nguyên tố có cấu hình electron lớp ngoài cùng giống nhau được xếp vào cùng một nhóm, còn các nguyên tố có số lớp electron bằng nhau được xếp vào cùng một chu kì, làm cho tính chất hóa học biến đổi một cách tuần hoàn."
+      },
+       {
+        question: "Chu kì là gì?",
+        answer: "Chu kì là một hàng ngang trong bảng tuần hoàn các nguyên tố, trong đó các nguyên tố được sắp xếp theo chiều tăng dần số hiệu nguyên tử và có cùng số lớp electron. Khi đi từ trái sang phải trong một chu kì, tính chất hóa học của các nguyên tố biến đổi dần."
+      },
+       {
+        question: "Nhóm nguyên tố là gì?",
+        answer: "Nhóm nguyên tố là một cột dọc trong bảng tuần hoàn, gồm các nguyên tố có cùng số electron ở lớp ngoài cùng nên có tính chất hóa học tương tự nhau. Khi đi từ trên xuống dưới trong một nhóm, số lớp electron tăng dần và tính chất hóa học biến đổi theo quy luật."
+      },
+       {
+        question: "Số chu kì, nhóm trong bảng tuần hoàn là bao nhiêu?",
+        answer: "Bảng tuần hoàn các nguyên tố hóa học gồm 7 chu kì và 18 nhóm, trong đó các chu kì được sắp xếp theo hàng ngang và các nhóm được sắp xếp theo cột dọc."
+      },
+       {
+        question: "Số nhóm A trong bảng tuần hoàn là bao nhiêu?",
+        answer: "Trong bảng tuần hoàn, nhóm A có 8 nhóm, được ký hiệu từ IA đến VIIIA."
+      },
+       {
+        question: "Các nguyên tố trong cùng một nhóm có điểm gì giống nhau?",
+        answer: "Các nguyên tố trong cùng một nhóm có cấu hình electron lớp ngoài cùng giống nhau, nên có tính chất hóa học tương tự nhau. Vì có cùng số electron hóa trị, chúng thường tham gia phản ứng theo cách giống nhau và tạo ra các hợp chất có dạng tương tự."
+      },
+       {
+        question: "Tính kim loại thay đổi như thế nào trong một nhóm, chu kì?",
+        answer: "Tính kim loại của các nguyên tố thay đổi theo quy luật nhất định trong bảng tuần hoàn. Trong một chu kì, khi đi từ trái sang phải, tính kim loại giảm dần do nguyên tử có xu hướng giữ electron chặt hơn. Ngược lại, trong một nhóm, khi đi từ trên xuống dưới, tính kim loại tăng dần vì số lớp electron tăng làm electron ngoài cùng bị hút yếu hơn và dễ nhường hơn."
+      },
+       {
+        question: "Tính phi kim thay đổi ra sao trong một nhóm, chu kì?",
+        answer: "Tính phi kim của các nguyên tố biến đổi theo quy luật trong bảng tuần hoàn. Trong một chu kì, khi đi từ trái sang phải, tính phi kim tăng dần do số electron lớp ngoài cùng tăng và nguyên tử có xu hướng nhận electron mạnh hơn. Ngược lại, trong một nhóm, khi đi từ trên xuống dưới, tính phi kim giảm dần vì số lớp electron tăng làm lực hút hạt nhân đối với electron ngoài cùng yếu đi."
+      },
+       {
+        question: "Tính kim loại, tính phi kim là gì?",
+        answer: "Tính kim loại – phi kim là khả năng của nguyên tố trong việc nhường hoặc nhận electron khi tham gia phản ứng hóa học. Nguyên tố có tính kim loại là những nguyên tố dễ nhường electron để tạo ion dương, còn nguyên tố có tính phi kim là những nguyên tố có xu hướng nhận hoặc dùng chung electron để tạo ion âm hoặc liên kết cộng hóa trị."
+      },
+       {
+        question: "Độ âm điện là gì?",
+        answer: "Độ âm điện là đại lượng đặc trưng cho khả năng hút electron của một nguyên tử khi tham gia liên kết hóa học. Nguyên tử có độ âm điện càng lớn thì càng hút electron mạnh, thể hiện tính phi kim càng rõ."
+      },
+       {
+        question: "Tính base là gì?",
+        answer: "Tính bazơ là khả năng của một chất tác dụng với axit để tạo thành muối và nước, hoặc khi tan trong nước có thể phân li ra ion OH⁻. Những chất có tính bazơ thường là hiđroxit của kim loại và một số oxit kim loại."
+      },
+       {
+        question: "Tính axit là gì?",
+        answer: "Tính axit là khả năng của một chất tác dụng với bazơ để tạo thành muối và nước, hoặc khi tan trong nước có thể phân li ra ion H⁺. Những chất có tính axit thường là axit và các oxit axit của phi kim."
+      },
+       {
+        question: "Nguyên tố kim loại thường nằm ở vị trí nào trong bảng tuần hoàn?",
+        answer: "Nguyên tố kim loại thường nằm ở phía bên trái và ở giữa bảng tuần hoàn. Chúng chủ yếu thuộc các nhóm IA, IIA và các nguyên tố chuyển tiếp, vì những nguyên tố này có ít electron lớp ngoài cùng và dễ nhường electron nên thể hiện tính kim loại rõ rệt."
+      },
+       {
+        question: "Nguyên tố phi kim thường nằm ở khu vực nào của bảng tuần hoàn?",
+        answer: "Nguyên tố phi kim thường nằm ở phía bên phải, đặc biệt là phía trên bên phải của bảng tuần hoàn. Các nguyên tố này có nhiều electron lớp ngoài cùng và có xu hướng nhận hoặc dùng chung electron nên thể hiện tính phi kim rõ rệt."
+      },
+       {
+        question: "Vì sao flo là phi kim mạnh nhất?",
+        answer: "Flo là phi kim mạnh nhất vì nguyên tử flo có bán kính rất nhỏ và độ âm điện lớn nhất trong các nguyên tố, nên có khả năng hút electron cực mạnh khi tham gia phản ứng hóa học. Nhờ đó, flo rất dễ nhận electron để đạt cấu hình bền vững, thể hiện tính phi kim rất mạnh."
+      },
+       {
+        question: "Vì sao cesi là kim loại mạnh?",
+        answer: "Cesi là kim loại mạnh vì nguyên tử cesi có 1 electron ở lớp ngoài cùng và lớp electron này nằm rất xa hạt nhân, nên lực hút của hạt nhân đối với electron ngoài cùng rất yếu. Do đó, cesi rất dễ nhường electron để tạo ion dương và đạt cấu hình bền vững, thể hiện tính kim loại rất mạnh."
+      },
+       {
+        question: "Bảng tuần hoàn giúp dự đoán tính chất nguyên tố như thế nào?",
+        answer: "Bảng tuần hoàn giúp dự đoán tính chất của nguyên tố vì các nguyên tố được sắp xếp theo số hiệu nguyên tử và cấu hình electron một cách có quy luật. Nhờ đó, các nguyên tố trong cùng một nhóm có cấu hình electron lớp ngoài cùng giống nhau nên có tính chất hóa học tương tự, còn sự biến đổi tính chất trong một chu kì và trong một nhóm tuân theo quy luật nhất định. Dựa vào vị trí của nguyên tố trong bảng tuần hoàn, ta có thể suy ra tính kim loại, phi kim, độ hoạt động hóa học và nhiều tính chất khác của nguyên tố đó."
+      },
+       {
+        question: "Ý nghĩa của bảng tuần hoàn trong nghiên cứu hóa học là gì?",
+        answer: "Nhờ bảng tuần hoàn, các nhà khoa học có thể so sánh, dự đoán tính chất hóa học, khả năng phản ứng và mối quan hệ giữa các nguyên tố, đồng thời định hướng việc tìm kiếm và nghiên cứu các nguyên tố mới cũng như các hợp chất của chúng."
+      },
+       {
+        question: "Liên kết hóa học là gì?",
+        answer: "Liên kết hóa học là lực hút giữa các nguyên tử hoặc ion, giúp chúng liên kết với nhau để tạo thành phân tử hay tinh thể bền vững. Liên kết hóa học hình thành nhằm làm cho các nguyên tử đạt trạng thái bền vững hơn về năng lượng."
+      },
+       {
+        question: "Vì sao các nguyên tử liên kết với nhau?",
+        answer: "Các nguyên tử liên kết với nhau vì khi liên kết, chúng đạt được trạng thái năng lượng thấp và bền vững hơn so với khi tồn tại riêng lẻ. Thông qua việc nhường, nhận hoặc dùng chung electron, các nguyên tử có xu hướng đạt cấu hình electron bền vững giống khí hiếm, nên dễ dàng hình thành liên kết hóa học."
+      },
+       {
+        question: "Liên kết ion hình thành khi nào?",
+        answer: "Liên kết ion hình thành khi có sự nhường và nhận electron hoàn toàn giữa các nguyên tử, tạo thành các ion mang điện tích trái dấu hút nhau bằng lực tĩnh điện. Liên kết này thường xuất hiện giữa kim loại và phi kim có độ chênh lệch độ âm điện lớn."
+      },
+       {
+        question: "Liên kết cộng hóa trị hình thành trong trường hợp nào?",
+        answer: "Liên kết cộng hóa trị hình thành khi các nguyên tử dùng chung một hay nhiều cặp electron để đạt cấu hình electron bền vững. Liên kết này thường xuất hiện giữa các nguyên tử phi kim có độ âm điện gần nhau."
+      },
+       {
+        question: "Hợp chất ion có đặc điểm gì?",
+        answer: "Hợp chất ion là những chất được tạo thành từ các ion mang điện tích trái dấu hút nhau bằng lực tĩnh điện mạnh. Chúng thường tồn tại ở trạng thái rắn tinh thể, có nhiệt độ nóng chảy cao, dễ tan trong nước và khi nóng chảy hoặc hòa tan trong nước thì dẫn điện."
+      },
+       {
+        question: "Vì sao NaCl tan tốt trong nước?",
+        answer: "NaCl tan tốt trong nước vì các phân tử nước có tính phân cực mạnh, có khả năng hút và tách các ion Na⁺ và Cl⁻ ra khỏi mạng tinh thể ion. Khi tan, các ion này được nước bao quanh và ổn định dưới dạng ion tự do trong dung dịch, làm cho NaCl dễ dàng hòa tan."
+      },
+      {
+        question: "Liên kết cộng hóa trị không phân cực là gì?",
+        answer: "Liên kết cộng hóa trị không phân cực là liên kết trong đó cặp electron dùng chung được phân bố đều giữa các nguyên tử do chúng có độ âm điện bằng nhau hoặc gần bằng nhau. Vì vậy, liên kết này không tạo ra sự lệch điện tích và phân tử không có cực."
+      },
+       {
+        question: "Liên kết cộng hóa trị phân cực là gì?",
+        answer: "Liên kết cộng hóa trị phân cực là liên kết trong đó cặp electron dùng chung bị lệch về phía nguyên tử có độ âm điện lớn hơn, làm xuất hiện các điện tích riêng phần dương và âm trên các nguyên tử. Liên kết này thường hình thành giữa các nguyên tử có độ âm điện khác nhau nhưng không quá lớn."
+      },
+       {
+        question: "Sự chênh lệch độ âm điện ảnh hưởng thế nào đến liên kết hóa học?",
+        answer: "Sự chênh lệch độ âm điện giữa các nguyên tử quyết định loại liên kết hóa học được hình thành. Khi độ chênh lệch rất nhỏ hoặc bằng không, các nguyên tử tạo liên kết cộng hóa trị không phân cực; khi độ chênh lệch ở mức trung bình, liên kết cộng hóa trị phân cực được hình thành; còn khi độ chênh lệch lớn, electron bị chuyển hẳn từ nguyên tử này sang nguyên tử kia, tạo liên kết ion."
+      },
+       {
+        question: "Liên kết hidro là gì?",
+        answer: "Liên kết hiđro là một loại liên kết yếu hình thành giữa nguyên tử hiđro đã liên kết cộng hóa trị với nguyên tử có độ âm điện lớn (như O, N, F) và một nguyên tử có độ âm điện lớn khác ở phân tử bên cạnh hoặc trong cùng phân tử. Liên kết này tuy yếu hơn liên kết hóa học thông thường nhưng có vai trò quan trọng trong việc quyết định tính chất của nhiều chất."
+      },
+       {
+        question: "Liên kết hidro có vai trò gì trong nước?",
+        answer: "Liên kết hiđro đóng vai trò rất quan trọng trong nước vì nó liên kết các phân tử nước với nhau, tạo nên cấu trúc bền vững. Nhờ liên kết hiđro, nước có nhiệt độ sôi cao hơn so với các chất có phân tử khối tương đương, có khả năng hòa tan nhiều chất và có các tính chất đặc biệt như sức căng bề mặt lớn."
+      },
+       {
+        question: "Vì sao nước có nhiệt độ sôi cao hơn nhiều chất khác cùng phân tử khối?",
+        answer: "Nước có nhiệt độ sôi cao hơn nhiều chất khác có phân tử khối tương đương vì giữa các phân tử nước tồn tại liên kết hiđro mạnh. Những liên kết này làm các phân tử nước hút nhau chặt hơn, nên cần nhiều năng lượng hơn để tách chúng ra khi chuyển từ thể lỏng sang thể khí."
+      },
+       {
+        question: "Liên kết hidro ảnh hưởng gì đến sự sống?",
+        answer: "Nhờ liên kết hiđro, nước có những tính chất đặc biệt cần thiết cho sự sống, đồng thời liên kết này còn giúp ổn định cấu trúc của ADN, protein và các đại phân tử sinh học khác, đảm bảo quá trình sinh trưởng và trao đổi chất của sinh vật."
+      },
+       {
+        question: "Vì sao muối ăn (NaCl) tan trong nước nhưng không tan trong dầu?",
+        answer: "NaCl là hợp chất ion, còn nước là dung môi phân cực nên có thể hút và tách các ion Na⁺, Cl⁻ ra khỏi mạng tinh thể. Dầu không phân cực nên không đủ khả năng tách các ion này."
+      },
+       {
+        question: "Vì sao không nên dùng nồi nhôm nấu thức ăn có tính axit mạnh?",
+        answer: "Nhôm là kim loại hoạt động hóa học nên khi gặp các axit mạnh như giấm đặc, chanh nhiều hay cà chua nấu lâu, axit sẽ phản ứng với nhôm làm nồi bị ăn mòn và một phần nhôm hòa tan vào thức ăn dưới dạng ion Al³⁺; các ion này nếu tích tụ lâu dài không tốt cho sức khỏe, đồng thời còn làm giảm độ bền của nồi."
+      },
+       {
+        question: "Vì sao nước mưa ở khu công nghiệp thường có tính axit?",
+        answer: "Ở khu công nghiệp, quá trình sản xuất và đốt nhiên liệu thải ra nhiều khí như SO₂, NO₂ và CO₂; các khí này hòa tan vào nước mưa tạo thành các axit như axit sunfuric, axit nitric và axit cacbonic, làm cho nước mưa có tính axit.."
+      },
+       {
+        question: "Tại sao sắt để lâu ngoài không khí ẩm lại bị gỉ?",
+        answer: "Sắt để lâu ngoài không khí ẩm sẽ bị gỉ vì sắt phản ứng với oxi trong không khí khi có mặt nước, tạo thành các hợp chất oxit sắt ngậm nước (gỉ sắt); nước đóng vai trò chất điện li, làm quá trình oxi hóa sắt diễn ra nhanh hơn."
+      },
+       {
+        question: "Vì sao xà phòng làm sạch được dầu mỡ?",
+        answer: "Xà phòng làm sạch được dầu mỡ vì phân tử xà phòng có cấu tạo đặc biệt gồm một đầu ưa nước và một đuôi ưa dầu, khi gặp dầu mỡ thì đuôi ưa dầu bám vào dầu mỡ còn đầu ưa nước hướng ra ngoài, giúp dầu mỡ bị nhũ hóa và cuốn trôi theo nước."
+      },
+       {
+        question: "Vì sao thực phẩm để lâu ngoài không khí dễ bị ôi thiu?",
+        answer: "Thực phẩm để lâu ngoài không khí dễ bị ôi thiu vì các chất trong thực phẩm, đặc biệt là chất béo và protein, bị oxi hóa bởi oxi trong không khí và đồng thời bị vi sinh vật phân hủy, tạo ra các chất có mùi khó chịu và gây hỏng thực phẩm."
+      },
+       {
+        question: "Vì sao cho muối vào nước đá làm đá tan nhanh hơn?",
+        answer: "Khi cho muối vào nước đá, muối tan làm giảm nhiệt độ đông đặc của nước, khiến nước đá không còn ổn định ở 0°C và bắt đầu tan ra nhanh hơn; đây là hiện tượng hạ nhiệt độ đông đặc do sự hòa tan của chất tan trong dung môi."
+      },
+       {
+        question: "Vì sao nước biển dẫn điện tốt hơn nước mưa?",
+        answer: "Nước biển dẫn điện tốt hơn nước mưa vì trong nước biển có hòa tan nhiều muối khoáng như NaCl, MgCl₂…, khi tan chúng phân li thành các ion tự do có khả năng chuyển động và mang điện, còn nước mưa gần như là nước tinh khiết nên rất ít ion dẫn điện."
+      },
+       {
+        question: "Đặc điểm của axit và base là gì?",
+        answer: "Axit có pH < 7, làm quỳ tím hóa đỏ. Base có pH > 7, làm quỳ tím hóa xanh."
+      },
+      {
+        question: "Đặc điểm của axit và base là gì?",
+        answer: "Axit có pH < 7, làm quỳ tím hóa đỏ. Base có pH > 7, làm quỳ tím hóa xanh."
+      },
+      
+       {
+        question: "Đặc điểm của axit và base là gì?",
+        answer: "Axit có pH < 7, làm quỳ tím hóa đỏ. Base có pH > 7, làm quỳ tím hóa xanh."
+      },
+      
+      {
+        question: "Axit là gì?",
+        answer: "Axit là chất khi tan trong nước phân li ra ion H⁺."
+      },
+      {
+        question: "Base là gì?",
+        answer: "Base là chất khi tan trong nước phân li ra ion OH⁻."
+      },
+      {
+        question: "Định luật bảo toàn khối lượng là gì?",
+        answer: "Trong phản ứng hóa học, tổng khối lượng các chất trước phản ứng bằng tổng khối lượng các chất sau phản ứng."
+      },
+      {
+        question: "Điều kiện xảy ra phản ứng hóa học là gì?",
+        answer: "Các chất phải tiếp xúc với nhau và có điều kiện thích hợp như nhiệt độ, chất xúc tác..."
+      }
+    ];
+
+    const searchInput = document.getElementById("search");
+    const suggestions = document.getElementById("suggestions");
+    const answerBox = document.getElementById("answerBox");
+    const answerText = document.getElementById("answerText");
+    const pageTitle = document.getElementById("pageTitle");
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      // Update text content
+      pageTitle.textContent = config.page_title || defaultConfig.page_title;
+      searchInput.placeholder = config.search_placeholder || defaultConfig.search_placeholder;
+      
+      // Apply colors
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const bgColor = config.background_color || defaultConfig.background_color;
+      
+      document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${primaryColor}15 100%)`;
+      document.querySelector('.gradient-bg').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+      answerBox.style.background = `linear-gradient(90deg, ${accentColor}15 0%, ${accentColor}10 100%)`;
+      answerBox.style.borderLeftColor = accentColor;
+      
+      // Apply font family
+      pageTitle.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      searchInput.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      answerText.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      
+      // Apply font sizes
+      pageTitle.style.fontSize = `${baseSize * 1.875}px`;
+      searchInput.style.fontSize = `${baseSize * 1.125}px`;
+      answerText.style.fontSize = `${baseSize}px`;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            if (window.elementSdk) {
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            if (window.elementSdk) {
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["page_title", config.page_title || defaultConfig.page_title],
+        ["search_placeholder", config.search_placeholder || defaultConfig.search_placeholder]
+      ]);
+    }
+
+    searchInput.addEventListener("input", () => {
+      const keyword = searchInput.value.toLowerCase();
+      suggestions.innerHTML = "";
+      answerBox.style.display = "none";
+
+      if (keyword.length < 1) {
+        suggestions.style.display = "none";
+        return;
+      }
+
+      const results = data.filter(item =>
+        item.question.toLowerCase().includes(keyword)
+      );
+
+      if (results.length === 0) {
+        suggestions.style.display = "none";
+        return;
+      }
+
+      suggestions.style.display = "block";
+
+      results.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "suggestion-item px-6 py-4 cursor-pointer text-gray-700 hover:text-indigo-700";
+        li.textContent = item.question;
+
+        li.onclick = () => {
+          searchInput.value = item.question;
+          suggestions.innerHTML = "";
+          suggestions.style.display = "none";
+          answerText.textContent = item.answer;
+          answerBox.style.display = "block";
+        };
+
+        suggestions.appendChild(li);
+      });
+    });
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9baa1382252f8104',t:'MTc2Nzg1ODMzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
+
